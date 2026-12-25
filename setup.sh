@@ -17,7 +17,7 @@ fi
 .venv/bin/pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/pip install -r requirements.txt
 
-mkdir -p models/checkpoints models/vae output input
+mkdir -p models/checkpoints models/vae models/loras output input
 
 CKPT=models/checkpoints/Realistic_Vision_V6.0_NV_B1_fp16.safetensors
 if [ ! -s "$CKPT" ]; then
@@ -33,6 +33,14 @@ if [ ! -s "$VAE" ]; then
   mv "$VAE.part" "$VAE"
 fi
 
+# Hyper-SD 8-step CFG-preserved LoRA (SD1.5): 8 steps at CFG 5-8
+LORA=models/loras/Hyper-SD15-8steps-CFG-lora.safetensors
+if [ ! -s "$LORA" ]; then
+  curl -L --fail -C - -o "$LORA.part" \
+    "https://huggingface.co/ByteDance/Hyper-SD/resolve/main/Hyper-SD15-8steps-CFG-lora.safetensors"
+  mv "$LORA.part" "$LORA"
+fi
+
 # Generate an API token for the proxy if none exists yet
 cd ..
 if [ ! -s .comfy-token ]; then
@@ -40,6 +48,6 @@ if [ ! -s .comfy-token ]; then
   chmod 600 .comfy-token
 fi
 
-ls -lh "ComfyUI/$CKPT" "ComfyUI/$VAE"
+ls -lh "ComfyUI/$CKPT" "ComfyUI/$VAE" "ComfyUI/$LORA"
 ComfyUI/.venv/bin/python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
 echo "SETUP_OK - now run: bash start.sh"
