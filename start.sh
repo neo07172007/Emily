@@ -10,6 +10,7 @@ fi
 
 pkill -f "main.py --listen" 2>/dev/null || true
 pkill -f "proxy.py" 2>/dev/null || true
+pkill -f "tail -f comfy.log" 2>/dev/null || true
 sleep 1
 
 (cd ComfyUI && nohup .venv/bin/python main.py --listen 127.0.0.1 --port 8188 --cpu \
@@ -32,3 +33,8 @@ echo
 echo "Ports: 8188 = ComfyUI UI (keep PRIVATE), 8189 = API proxy (make PUBLIC for the Space page)."
 echo "In VS Code: PORTS tab -> right-click 8189 -> Port Visibility -> Public."
 echo "Your API URL will be: https://<codespace-name>-8189.app.github.dev"
+echo
+echo "Streaming ComfyUI log to this terminal (terminal output counts as activity,"
+echo "so GitHub will not idle-stop the codespace mid-generation). Ctrl+C stops"
+echo "only the log stream, not ComfyUI."
+tail -f comfy.log
