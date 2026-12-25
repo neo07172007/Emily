@@ -33,11 +33,12 @@ if [ ! -s "$VAE" ]; then
   mv "$VAE.part" "$VAE"
 fi
 
-# Hyper-SD 8-step CFG-preserved LoRA (SD1.5): 8 steps at CFG 5-8
-LORA=models/loras/Hyper-SD15-8steps-CFG-lora.safetensors
+# LCM LoRA (SD1.5): ~6 steps at CFG 1.5, sampler lcm, scheduler sgm_uniform
+# (Hyper-SD 8-step CFG LoRA terminated ComfyUI on CPU in testing, 2026-12-25)
+LORA=models/loras/LCM_LoRA_SD15.safetensors
 if [ ! -s "$LORA" ]; then
   curl -L --fail -C - -o "$LORA.part" \
-    "https://huggingface.co/ByteDance/Hyper-SD/resolve/main/Hyper-SD15-8steps-CFG-lora.safetensors"
+    "https://huggingface.co/latent-consistency/lcm-lora-sdv1-5/resolve/main/pytorch_lora_weights.safetensors"
   mv "$LORA.part" "$LORA"
 fi
 
